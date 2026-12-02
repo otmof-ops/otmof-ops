@@ -167,7 +167,7 @@ right_now:   CigScript's core architecture, cig-compile's engineering design, an
 ---
 
 <a name="numbers"></a>
-## :stopwatch: `$ python3 bench/compare/compare.py --rounds 31`
+## :stopwatch: `$ python3 bench/compare/compare.py --rounds 21`
 
 CigScript's 25 benchmark programs, written again in Python (all 25), JavaScript (24), Lua (21) and Rust (8), timed side by side on one machine with every run's output checked. Every number is made from the raw samples by one script and made again by a second, written apart from it.
 
@@ -175,7 +175,7 @@ CigScript's 25 benchmark programs, written again in Python (all 25), JavaScript 
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/otmof-ops/otmof-ops/output/headline.svg">
     <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/otmof-ops/otmof-ops/output/headline-light.svg">
-    <img src="https://raw.githubusercontent.com/otmof-ops/otmof-ops/output/headline.svg" alt="Compiled at stage b, cig takes 0.82 of CPython 3.13's time over 21 programs, 0.84 of Node 22's over 20, and 0.52 of cig run's own, faster on all 21; a compiled hello runs start to exit in 3.7 ms, CPython's in 13.5 ms and Node's in 27.2 ms" width="820">
+    <img src="https://raw.githubusercontent.com/otmof-ops/otmof-ops/output/headline.svg" alt="Compiled at stage c, cig takes 0.94 of Lua 5.4's time over 18 programs and 0.45 of CPython 3.12's, faster on 20 of 21; cig run, with no compiling, takes 0.62 of CPython's, faster on 19 of 21; a compiled hello runs start to exit in 2.0 ms, CPython's in 7.7 ms and Node's in 48.8 ms" width="820">
   </picture>
 </p>
 
@@ -183,13 +183,13 @@ CigScript's 25 benchmark programs, written again in Python (all 25), JavaScript 
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/otmof-ops/otmof-ops/output/start-up.svg">
     <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/otmof-ops/otmof-ops/output/start-up-light.svg">
-    <img src="https://raw.githubusercontent.com/otmof-ops/otmof-ops/output/start-up.svg" alt="hello, from start to exit, median milliseconds: Lua 5.4 0.9, Rust 0.9, LuaJIT 2.1 1.0, cig compiled at stage b 3.7, cig run 5.8, CPython 3.13 13.5, Node 22 27.2" width="820">
+    <img src="https://raw.githubusercontent.com/otmof-ops/otmof-ops/output/start-up.svg" alt="hello, from start to exit, median milliseconds: Lua 5.4 1.6, Rust 1.6, LuaJIT 2.1 1.6, cig compiled at stage c 2.0, cig run 2.4, CPython 3.12 7.7, Node 18 48.8" width="820">
   </picture>
 </p>
 
-Lua and LuaJIT are faster still: a stage b program takes 1.97 times Lua 5.4's time and 5.20 times LuaJIT's, and Rust is far ahead. The VM work after them is [cig-script#243](https://github.com/otmof-ops/cig-script/issues/243).
+These are `main`, in no release yet. `cig run` now runs a script on its bytecode VM and takes 1.36 times Lua 5.4's time, where the interpreter before it took 3.15. LuaJIT is still ahead: a stage c program takes 1.79 times its time, and Rust's 3.12 times over the six programs Rust has. The VM work after them is [cig-script#243](https://github.com/otmof-ops/cig-script/issues/243).
 
-<p align="center"><a href="https://github.com/otmof-ops/cig-script/blob/main/docs/BENCHMARKS-2026-11-15.md"><img src="https://img.shields.io/badge/READ_THE_PAPER-0d1117?style=for-the-badge&logo=readthedocs&logoColor=f97316" alt="read the benchmark paper"/></a></p>
+<p align="center"><a href="https://github.com/otmof-ops/cig-script/blob/main/docs/BENCHMARKS-2026-11-26.md"><img src="https://img.shields.io/badge/READ_THE_PAPER-0d1117?style=for-the-badge&logo=readthedocs&logoColor=f97316" alt="read the benchmark paper"/></a></p>
 
 ---
 
