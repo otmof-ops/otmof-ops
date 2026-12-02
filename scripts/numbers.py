@@ -8,40 +8,40 @@ exit of `hello`, side by side) into OUTDIR, each twice, NAME.svg for GitHub's
 dark theme and NAME-light.svg for its light one.
 
 Every number is copied from cig-script's benchmark paper,
-docs/BENCHMARKS-2026-11-15.md: the headline figures from its summary and its
-table of time ÷ theirs (row "stage b"), the start-up times from its table
-"Every program", row `hello`, each the median of 62 timed runs (31 rounds in
-each of two passes).
+docs/BENCHMARKS-2026-11-26.md: the headline figures from its summary and its
+table of time ÷ theirs (rows "stage c" and "cig run"), the start-up times from
+its table "Every program", row `hello`, each the median of 42 timed runs (21
+rounds in each of two passes).
 """
 import os
 import sys
 from xml.sax.saxutils import escape
 
-PAPER = "cig-script docs/BENCHMARKS-2026-11-15.md"
+PAPER = "cig-script docs/BENCHMARKS-2026-11-26.md"
 SANS = "ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif"
 MONO = "ui-monospace, SFMono-Regular, Menlo, Consolas, monospace"
 
 HEADLINE = [  # (figure, what it is, over what)
-    ("0.82×", "CPython 3.13's time", "21 programs, stage b"),
-    ("0.84×", "Node 22's time", "20 programs, stage b"),
-    ("0.52×", "cig run's own time", "stage b, faster on all 21"),
-    ("3.7 ms", "hello, compiled", "CPython 13.5, Node 27.2"),
+    ("0.94×", "Lua 5.4's time", "18 programs, stage c"),
+    ("0.45×", "CPython 3.12's time", "stage c, faster on 20 of 21"),
+    ("0.62×", "CPython's, under cig run", "faster on 19 of 21"),
+    ("2.0 ms", "hello, compiled", "CPython 7.7, Node 48.8"),
 ]
 
 START_UP = [  # (side, median ms, cig's own)
-    ("Lua 5.4", 0.9, False),
-    ("Rust", 0.9, False),
-    ("LuaJIT 2.1", 1.0, False),
-    ("cig, compiled (stage b)", 3.7, True),
-    ("cig run", 5.8, True),
-    ("CPython 3.13", 13.5, False),
-    ("Node 22", 27.2, False),
+    ("Lua 5.4", 1.6, False),
+    ("Rust", 1.6, False),
+    ("LuaJIT 2.1", 1.6, False),
+    ("cig, compiled (stage c)", 2.0, True),
+    ("cig run", 2.4, True),
+    ("CPython 3.12", 7.7, False),
+    ("Node 18", 48.8, False),
 ]
 
 FOOTNOTES = [
-    "cig 1.24.0 and cigcompile 0.5.0 as released; one 2018 laptop on battery, 15 Nov 2026.",
-    "Lua 5.4.9, LuaJIT 2.1, CPython 3.13.5, Node 22.23.5, Rust 1.100.0.",
-    "cig's start-up grows with its run history (cig-script#252).",
+    "cig and cigcompile built from main, in no release yet; one 2025 laptop on mains power,",
+    "every run on one performance core, 26 Nov 2026.",
+    "Lua 5.4.9, LuaJIT 2.1, CPython 3.12.3, Node 18.19.1, Rust 1.99.1.",
     f"Every number: {PAPER}.",
 ]
 
@@ -97,7 +97,7 @@ def headline(t):
                     f'<text x="{mid:.1f}" y="84" class="l" text-anchor="middle">{escape(what)}</text>'
                     f'<text x="{mid:.1f}" y="104" class="k" text-anchor="middle">{escape(over)}</text></g>')
     label = "; ".join(f"{figure} {what}, {over}" for figure, what, over in HEADLINE) + f". From {PAPER}."
-    return svg(width, tile_h + 2, label, "cig against CPython and Node", "\n".join(body), t)
+    return svg(width, tile_h + 2, label, "cig against Lua, CPython and Node", "\n".join(body), t)
 
 
 def start_up(t):
@@ -106,7 +106,7 @@ def start_up(t):
     foot = top + step * len(START_UP) + 18
     height = foot + 20 * (len(FOOTNOTES) - 1) + 14
     body = ['<text x="20" y="30" class="h">hello, start to exit</text>',
-            '<text x="20" y="54" class="k">median of 62 timed runs each, in milliseconds, start-up included; shorter is faster</text>']
+            '<text x="20" y="54" class="k">median of 42 timed runs each, in milliseconds, start-up included; shorter is faster</text>']
     for i, (side, ms, hot) in enumerate(START_UP):
         y = top + i * step
         w = max(bar_max * ms / longest, 3)
