@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="820" height="412" viewBox="0 0 820 412" role="img" aria-label="hello, from start to exit, median milliseconds: Lua 5.4 1.6, Rust 1.6, LuaJIT 2.1 1.6, cig, compiled (stage c) 2.0, cig run 2.4, CPython 3.12 7.7, Node 18 48.8. From cig-script docs/BENCHMARKS-2026-11-26.md.">
+<title>hello, start to exit</title>
+<defs>
+  <linearGradient id="ember" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#ea580c"/><stop offset="1" stop-color="#c2410c"/></linearGradient>
+  <style>
+    .h { font: 700 15px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; fill: #c2410c; }
+    .big { font: 700 34px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; fill: #c2410c; }
+    .l { font: 400 14px ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; fill: #1f2328; }
+    .lh { font: 700 14px ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; fill: #c2410c; }
+    .k { font: 400 12px ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; fill: #59636e; }
+    .v { font: 400 13px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; fill: #59636e; }
+    .vh { font: 700 13px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; fill: #c2410c; }
+    .box { fill: none; stroke: #d0d7de; stroke-width: 1.5; }
+    .hot { fill: none; stroke: #c2410c; stroke-width: 2; }
+    .bar { transform-box: fill-box; transform-origin: left center; animation: grow 0.9s cubic-bezier(0.2, 0.8, 0.2, 1) backwards; }
+    .rise { animation: rise 0.6s ease-out backwards; }
+    .val { animation: fade 0.4s ease-out backwards; }
+    @keyframes grow { from { transform: scaleX(0); } }
+    @keyframes rise { from { opacity: 0; transform: translateY(8px); } }
+    @keyframes fade { from { opacity: 0; } }
+    @media (prefers-reduced-motion: reduce) { .bar, .rise, .val { animation: none; } }
+  </style>
+</defs>
+<text x="20" y="30" class="h">hello, start to exit</text>
+<text x="20" y="54" class="k">median of 42 timed runs each, in milliseconds, start-up included; shorter is faster</text>
+<text x="226" y="96" class="l" text-anchor="end">Lua 5.4</text><rect class="bar" style="animation-delay: 200ms" x="240" y="82" width="15.4" height="19" rx="4" fill="#8c959f"/><text class="val v" style="animation-delay: 700ms" x="265.4" y="96">1.6 ms</text>
+<text x="226" y="130" class="l" text-anchor="end">Rust</text><rect class="bar" style="animation-delay: 320ms" x="240" y="116" width="15.4" height="19" rx="4" fill="#8c959f"/><text class="val v" style="animation-delay: 820ms" x="265.4" y="130">1.6 ms</text>
+<text x="226" y="164" class="l" text-anchor="end">LuaJIT 2.1</text><rect class="bar" style="animation-delay: 440ms" x="240" y="150" width="15.4" height="19" rx="4" fill="#8c959f"/><text class="val v" style="animation-delay: 940ms" x="265.4" y="164">1.6 ms</text>
+<text x="226" y="198" class="lh" text-anchor="end">cig, compiled (stage c)</text><rect class="bar" style="animation-delay: 560ms" x="240" y="184" width="19.3" height="19" rx="4" fill="url(#ember)"/><text class="val vh" style="animation-delay: 1060ms" x="269.3" y="198">2.0 ms</text>
+<text x="226" y="232" class="lh" text-anchor="end">cig run</text><rect class="bar" style="animation-delay: 680ms" x="240" y="218" width="23.1" height="19" rx="4" fill="url(#ember)"/><text class="val vh" style="animation-delay: 1180ms" x="273.1" y="232">2.4 ms</text>
+<text x="226" y="266" class="l" text-anchor="end">CPython 3.12</text><rect class="bar" style="animation-delay: 800ms" x="240" y="252" width="74.2" height="19" rx="4" fill="#8c959f"/><text class="val v" style="animation-delay: 1300ms" x="324.2" y="266">7.7 ms</text>
+<text x="226" y="300" class="l" text-anchor="end">Node 18</text><rect class="bar" style="animation-delay: 920ms" x="240" y="286" width="470.0" height="19" rx="4" fill="#8c959f"/><text class="val v" style="animation-delay: 1420ms" x="720.0" y="300">48.8 ms</text>
+<text x="20" y="338" class="k">cig and cigcompile built from main, in no release yet; one 2025 laptop on mains power,</text>
+<text x="20" y="358" class="k">every run on one performance core, 26 Nov 2026.</text>
+<text x="20" y="378" class="k">Lua 5.4.9, LuaJIT 2.1, CPython 3.12.3, Node 18.19.1, Rust 1.99.1.</text>
+<text x="20" y="398" class="k">Every number: cig-script docs/BENCHMARKS-2026-11-26.md.</text>
+</svg>
