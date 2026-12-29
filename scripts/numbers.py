@@ -61,8 +61,6 @@ GAINS = [  # (the change, what was measured, cycles after ÷ before, the changel
      "cig-script: A field that's added costs what one that's changed does"),
     ("JSON written straight from the values", "a list of records", 0.31,
      "cig-script: json.stringify and json.save write the text from the values"),
-    ("a try that waits for the error", "a loop with a try in each turn, none raised", 0.46,
-     "cig-script: A try costs less than half, and a caught error two thirds"),
 ]
 
 FOOTNOTES = [
