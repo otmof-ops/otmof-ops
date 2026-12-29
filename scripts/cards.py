@@ -12,6 +12,8 @@ NAME-light.svg for its light one:
   languages   the languages of those repositories, by size
   releases    the newest version releases across them
   pin-REPO    one card for each --pin repository
+  landed      the newest entries of each --changelog repository's CHANGELOG.md
+              that are in no release yet
 
 Only public data is counted. The workflow's token sees nothing else; a user
 token sees private repositories too and they are left out, but GitHub's
@@ -401,21 +403,63 @@ def pin_card(repo, p):
     return card(400, 128, "\n".join(body), clean(repo["name"]), p)
 
 
+def changelog(login, name, tries=3):
+    """The headlines of the first part of a repository's CHANGELOG.md, the newest first, and what that part is called."""
+    url = f"https://raw.githubusercontent.com/{login}/{name}/HEAD/CHANGELOG.md"
+    for attempt in range(1, tries + 1):
+        try:
+            with urllib.request.urlopen(urllib.request.Request(url, headers={"User-Agent": "profile-cards"}), timeout=60) as resp:
+                whole = resp.read().decode("utf-8", "replace")
+            break
+        except OSError as err:
+            if attempt == tries:
+                sys.exit(f"could not read {url}: {err}")
+            time.sleep(5 * attempt)
+    parts = re.split(r"^## +(.+)$", whole, flags=re.M)      # before the first, its title, its text, the next one's title, ...
+    if len(parts) < 3:
+        sys.exit(f"{name}'s changelog has no part")
+    found = [re.sub(r"\s+", " ", m).replace("`", "").rstrip(" .,:;") for m in re.findall(r"^- \*\*(.+?)\*\*", parts[2], flags=re.M | re.S)]
+    if not found:
+        sys.exit(f"{name}'s changelog says nothing in its first part, {parts[1]!r}")
+    return parts[1].strip(), found
+
+
+def landed_card(logs, p, today, each=5):
+    width, y, body = 820, 38, []
+    body.append(f'<text x="25" y="{y}" class="t">Fresh on main</text>'
+                f'<text x="{width - 25}" y="{y}" class="s" text-anchor="end">read from the changelogs, {today}</text>')
+    i = 0
+    for name, (part, found) in logs.items():
+        y += 34
+        where = "in the next release" if part.lower().startswith("unreleased") else f"in {part}"
+        body.append(f'<text x="25" y="{y}" class="v">{text(name)}</text>'
+                    f'<text x="{25 + est(name, 14) + 12:.0f}" y="{y}" class="s">{len(found)} changes {text(where)}, the newest first</text>')
+        for headline in found[:each]:
+            y += 24
+            body.append(row(i, 70, f'{icon("flame", 25, y - 12, 13, p["ember"])}'
+                                   f'<text x="47" y="{y}" class="l">{text(clip(headline, 86))}</text>'))
+            i += 1
+    label = "Fresh on main: " + "; ".join(f"{name}: {', '.join(found[:each])}" for name, (_, found) in logs.items())
+    return card(width, y + 24, "\n".join(body), label, p)
+
+
 def main():
     ap = argparse.ArgumentParser(description="Draw the profile's cards from GitHub's numbers.")
     ap.add_argument("--user", required=True)
     ap.add_argument("--out", required=True)
     ap.add_argument("--pin", action="append", default=[])
+    ap.add_argument("--changelog", action="append", default=[])
     args = ap.parse_args()
     token = os.environ.get("GITHUB_TOKEN") or os.environ.get("GH_TOKEN")
     if not token:
         sys.exit("set GITHUB_TOKEN (or GH_TOKEN)")
     user = fetch(token, args.user)
     by_name = {r["name"]: r for r in user["repos"]}
-    missing = [name for name in args.pin if name not in by_name]
+    missing = [name for name in args.pin + args.changelog if name not in by_name]
     if missing:
         sys.exit(f"not among {args.user}'s own public repositories: {', '.join(missing)}")
     today = day(datetime.now(timezone.utc))
+    logs = {name: changelog(args.user, name) for name in args.changelog}
     os.makedirs(args.out, exist_ok=True)
     written = 0
     for suffix, p in THEMES.items():
@@ -423,6 +467,8 @@ def main():
                  "releases": releases_card(user, p)}
         for name in args.pin:
             files[f"pin-{name}"] = pin_card(by_name[name], p)
+        if logs:
+            files["landed"] = landed_card(logs, p, today)
         for name, svg in files.items():
             with open(os.path.join(args.out, f"{name}{suffix}.svg"), "w", encoding="utf-8") as f:
                 f.write(svg)

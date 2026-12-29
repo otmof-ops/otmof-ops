@@ -1,20 +1,28 @@
 #!/usr/bin/env python3
-"""numbers.py: draws the profile's two benchmark images.
+"""numbers.py: draws the profile's three benchmark images.
 
     numbers.py OUTDIR
+    numbers.py --check    holds each figure of GAINS to its changelog entry
 
-Writes headline.svg (four figures) and start-up.svg (the time from start to
-exit of `hello`, side by side) into OUTDIR, each twice, NAME.svg for GitHub's
-dark theme and NAME-light.svg for its light one.
+Writes headline.svg (four figures), start-up.svg (the time from start to
+exit of `hello`, side by side) and gains.svg (what single changes left of the
+cycles) into OUTDIR, each twice, NAME.svg for GitHub's dark theme and
+NAME-light.svg for its light one.
 
-Every number is copied from cig-script's benchmark paper,
+The gains are copied from the "Unreleased" part of two changelogs, cig-script's
+and cig-compile's, each from the entry that GAINS names. Each was measured
+against the build before it, so they don't multiply.
+
+Every other number is copied from cig-script's benchmark paper,
 docs/BENCHMARKS-2026-11-26.md: the headline figures from its summary and its
 table of time ÷ theirs (rows "stage c" and "cig run"), the start-up times from
 its table "Every program", row `hello`, each the median of 42 timed runs (21
 rounds in each of two passes).
 """
 import os
+import re
 import sys
+import urllib.request
 from xml.sax.saxutils import escape
 
 PAPER = "cig-script docs/BENCHMARKS-2026-11-26.md"
@@ -38,9 +46,28 @@ START_UP = [  # (side, median ms, cig's own)
     ("Node 18", 48.8, False),
 ]
 
+GAINS = [  # (the change, what was measured, cycles after ÷ before, the changelog's entry)
+    ("machine code calls machine code", "twelve programs of Are We Fast Yet, three smaller changes with it", 0.45,
+     "cig-compile: Machine code calls machine code, and a module has one plan"),
+    ("machine code from a picture of the whole frame", "the same twelve", 0.71,
+     "cig-compile: Machine code is made from a picture of the frame"),
+    ("methods called straight from an object", "the same twelve, one more change with it", 0.86,
+     "cig-compile: Machine code calls a function that lies in a map"),
+    ("larger functions written where they're called", "Bounce", 0.64,
+     "cig-compile: Larger functions are written where they are called"),
+    ("texts compared in the machine code", "a program that parses JSON", 0.52,
+     "cig-compile: Texts are compared and loaded by machine code"),
+    ("a place learns the shape it makes", "an object that gets eight fields", 0.31,
+     "cig-script: A field that's added costs what one that's changed does"),
+    ("JSON written straight from the values", "a list of records", 0.31,
+     "cig-script: json.stringify and json.save write the text from the values"),
+    ("a try that waits for the error", "a loop with a try in each turn, none raised", 0.46,
+     "cig-script: A try costs less than half, and a caught error two thirds"),
+]
+
 FOOTNOTES = [
-    "cig and cigcompile built from main, in no release yet; one 2025 laptop on mains power,",
-    "every run on one performance core, 26 Nov 2026.",
+    "cig and cigcompile built from main, four weeks before the releases that have it (1.26.0, 0.6.0);",
+    "one 2025 laptop on mains power, every run on one performance core, 26 Nov 2026.",
     "Lua 5.4.9, LuaJIT 2.1, CPython 3.12.3, Node 18.19.1, Rust 1.99.1.",
     f"Every number: {PAPER}.",
 ]
@@ -123,12 +150,58 @@ def start_up(t):
     return svg(width, height, label, "hello, start to exit", "\n".join(body), t)
 
 
+def gains(t):
+    width, top, step, bar_x, bar_max = 820, 84, 44, 400, 330
+    foot = top + step * len(GAINS) + 16
+    notes = ["Each was measured against the build before it, on x86-64 Linux, so they don't multiply.",
+             "On main, in the next release. From the changelogs of cig-script and cig-compile."]
+    height = foot + 20 * (len(notes) - 1) + 14
+    body = ['<text x="20" y="30" class="h">what one change left of the cycles</text>',
+            f'<text x="20" y="54" class="k">the whole bar is the build before it, 1.00; shorter is faster</text>']
+    for i, (change, on, ratio, _) in enumerate(GAINS):
+        y = top + i * step
+        w = bar_max * ratio
+        delay = 200 + i * 120
+        body.append(f'<text x="20" y="{y + 10}" class="l">{escape(change)}</text>'
+                    f'<text x="20" y="{y + 27}" class="k">{escape(on)}</text>'
+                    f'<rect x="{bar_x}" y="{y + 1}" width="{bar_max}" height="19" rx="4" class="box"/>'
+                    f'<rect class="bar" style="animation-delay: {delay}ms" x="{bar_x}" y="{y + 1}" width="{w:.1f}" height="19" rx="4" fill="url(#ember)"/>'
+                    f'<text class="val vh" style="animation-delay: {delay + 500}ms" x="{bar_x + bar_max + 14}" y="{y + 15}">{ratio:.2f}</text>')
+    for i, note in enumerate(notes):
+        body.append(f'<text x="20" y="{foot + 20 * i}" class="k">{escape(note)}</text>')
+    label = ("Cycles after a change, over those before it: "
+             + "; ".join(f"{change}, {ratio:.2f} ({on})" for change, on, ratio, _ in GAINS) + ". " + " ".join(notes))
+    return svg(width, height, label, "what one change left of the cycles", "\n".join(body), t)
+
+
+def check():
+    """Every gain's entry is in its repository's changelog, with the figure in it. The names of what's wrong."""
+    wrong, logs = [], {}
+    plain = lambda s: re.sub(r"\s+", " ", s.replace("`", ""))
+    for change, _, ratio, source in GAINS:
+        repo, title = source.split(": ", 1)
+        if repo not in logs:
+            url = f"https://raw.githubusercontent.com/otmof-ops/{repo}/HEAD/CHANGELOG.md"
+            with urllib.request.urlopen(url, timeout=60) as resp:
+                logs[repo] = [plain(entry) for entry in re.split(r"^(?=- \*\*|#)", resp.read().decode(), flags=re.M)]
+        entry = next((e for e in logs[repo] if e.startswith(f"- **{title}")), None)
+        if entry is None:
+            wrong.append(f"{change}: {repo}'s changelog has no entry {title!r}")
+        elif f"{ratio:.2f}" not in entry:
+            wrong.append(f"{change}: the entry {title!r} doesn't say {ratio:.2f}")
+    return wrong
+
+
 def main():
+    if sys.argv[1:] == ["--check"]:
+        wrong = check()
+        print("\n".join(wrong) or f"{len(GAINS)} figures are what the changelogs say")
+        sys.exit(1 if wrong else 0)
     if len(sys.argv) != 2:
         sys.exit("usage: numbers.py OUTDIR")
     os.makedirs(sys.argv[1], exist_ok=True)
     for suffix, t in THEMES.items():
-        for name, draw in (("headline", headline), ("start-up", start_up)):
+        for name, draw in (("headline", headline), ("start-up", start_up), ("gains", gains)):
             with open(os.path.join(sys.argv[1], f"{name}{suffix}.svg"), "w", encoding="utf-8") as f:
                 f.write(draw(t))
 

@@ -1,7 +1,8 @@
 name: cards
 
 # Draws the profile's images: the cards and the contribution snake from
-# GitHub's own numbers, and the benchmark images from the paper's numbers
+# GitHub's own numbers, what's fresh on main from the changelogs, and the
+# benchmark images from the paper's and the changelogs' numbers
 # (scripts/numbers.py). Runs once a day and on every change to main, and
 # publishes the images to the `output` branch, which holds nothing else and is
 # rewritten each time. A pull request draws them too, as its check, and
@@ -27,8 +28,19 @@ concurrency:
 
 env:
   PINS: vidpull briefkit nudge mosaic-wallpaper hw-temp-monitor
+  CHANGELOGS: cig-script cig-compile
 
 jobs:
+  facts:                # by itself: a figure that moved shows here, and the day's images are drawn all the same
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Hold the figures to the changelogs
+        run: python3 scripts/numbers.py --check
+
   draw:
     runs-on: ubuntu-latest
     timeout-minutes: 10
@@ -44,6 +56,7 @@ jobs:
         run: |
           args=()
           for pin in $PINS; do args+=(--pin "$pin"); done
+          for log in $CHANGELOGS; do args+=(--changelog "$log"); done
           python3 scripts/cards.py --user "$OWNER" --out dist "${args[@]}"
 
       - name: Draw the benchmark images
@@ -61,7 +74,7 @@ jobs:
         run: |
           python3 - <<'PY'
           import glob, os, sys, xml.dom.minidom
-          names = ["stats", "languages", "releases", "headline", "start-up", "snake"]
+          names = ["stats", "languages", "releases", "landed", "headline", "start-up", "gains", "snake"]
           names += [f"pin-{pin}" for pin in os.environ["PINS"].split()]
           expected = {f"{name}{theme}.svg" for name in names for theme in ("", "-light")}
           found = {os.path.basename(path) for path in glob.glob("dist/*")}

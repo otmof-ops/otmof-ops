@@ -8,7 +8,7 @@
 
 <p align="center">
   <a href="https://github.com/otmof-ops/cig-script">
-    <img src="https://readme-typing-svg.demolab.com?font=Fira+Code&weight=600&size=22&duration=2800&pause=900&color=F97316&center=true&vCenter=true&width=820&height=48&lines=%3E+cig+run+whoami.cig;Automation+scripts+that+can%27t+hurt+you+by+accident.;Every+burn+written+down+before+it+happens.;A+dry+run+you+can+trust.+Rollback+you+never+wrote.;Four+kinds+of+no%2C+each+one+says+where+to+look.;A+language%2C+a+VM%2C+a+compiler.+Native+next.;%3E+exit+0" alt="cig run whoami.cig: automation scripts that can't hurt you by accident"/>
+    <img src="https://readme-typing-svg.demolab.com?font=Fira+Code&weight=600&size=22&duration=2800&pause=900&color=F97316&center=true&vCenter=true&width=820&height=48&lines=%3E+cig+run+whoami.cig;Automation+scripts+that+can%27t+hurt+you+by+accident.;Every+burn+written+down+before+it+happens.;A+dry+run+you+can+trust.+Rollback+you+never+wrote.;Four+kinds+of+no%2C+each+one+says+where+to+look.;A+language%2C+a+VM%2C+a+compiler+with+its+own+back+end.;%3E+exit+0" alt="cig run whoami.cig: automation scripts that can't hurt you by accident"/>
   </a>
 </p>
 
@@ -22,6 +22,8 @@
 <p align="center">
   <a href="#about"><kbd> 👤 about </kbd></a>&nbsp;
   <a href="#family"><kbd> 🔥 the cig family </kbd></a>&nbsp;
+  <a href="#feel"><kbd> 🤝 nicer to use </kbd></a>&nbsp;
+  <a href="#lab"><kbd> 🧪 the lab </kbd></a>&nbsp;
   <a href="#numbers"><kbd> ⏱️ numbers </kbd></a>&nbsp;
   <a href="#tools"><kbd> 🧰 tools </kbd></a>&nbsp;
   <a href="#releases"><kbd> 🚀 releases </kbd></a>&nbsp;
@@ -41,10 +43,10 @@ flagship:    CigScript, automation scripts that can't hurt you by accident
 the_rule:    nothing real happens unless you burn
 stack:       Rust · Python · Bash
 believes_in: dry runs you can trust, a journal for every burn, numbers you can check
-right_now:   CigScript's core architecture, cig-compile's engineering design, and cig-cherry
+right_now:   taking the fastest languages apart, one measured experiment at a time, until cig is level or ahead
 ```
 
-**Working on:** [the VM, after LuaJIT, CPython and V8](https://github.com/otmof-ops/cig-script/issues/243) · [`cig run` on the VM](https://github.com/otmof-ops/cig-script/issues/254) · [cig-cherry, hot functions go native while `cig run` runs](https://github.com/otmof-ops/cig-script/issues/256) · [the compiler masterclass](https://github.com/otmof-ops/cig-compile/issues/98)
+**Working on:** [level with or ahead of the best language in every tier](https://github.com/otmof-ops/cig-script/issues/388) · [cig Flint, a back end of cig's own](https://github.com/otmof-ops/cig-compile/issues/144) · next: [libraries, native first](https://github.com/otmof-ops/cig-script/issues/282) · and then [cig, written in cig](https://github.com/otmof-ops/cigar-script/issues/50)
 
 > [!NOTE]
 > A **burn** is CigScript's word for a side effect. Reads are free; anything that changes the world sits inside a `burn { }` block, where it's journaled *before* it happens, so a run you regret can be reversed with `cig unburn`. What can't be undone, like a process you ran, is marked *irreversible* in the plan, so you see it coming.
@@ -75,7 +77,7 @@ right_now:   CigScript's core architecture, cig-compile's engineering design, an
 
 **Your CigScript scripts, as programs that run with nothing installed.** One file for any machine cig is released for, doing exactly what `cig run` does: the same burns, plan, journal and undo.
 
-- `--stage b` runs the script's bytecode on cig's VM
+- machine code for the loops and functions where it pays, by default, and cig's VM for the rest
 - `cigcompile verify`, SSH signatures, a pass and a CycloneDX SBOM
 - the same script, compiler and runtime make the same file on any machine
 
@@ -166,6 +168,105 @@ right_now:   CigScript's core architecture, cig-compile's engineering design, an
 
 ---
 
+<a name="feel"></a>
+## :handshake: `$ cig run ship.cig`
+
+**Nicer to use, and nothing given up for it.** Three steps, and the last one fails. This is a real session, and nobody wrote a line of clean-up code for it:
+
+```cig
+burn {
+  fs.mkdir("site")
+  fs.write_text("site/index.html", "<h1>hello</h1>")
+  proc.run("kubectl", ["apply", "-f", "site.yml"])
+}
+```
+
+```text
+$ cig run ship.cig
+Don't see any cigarettes.
+error[E551 runtime]: proc.run: could not start `kubectl`: no such file or directory
+  --> ship.cig:4:3
+  |
+4 |   proc.run("kubectl", ["apply", "-f", "site.yml"])
+  |   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  = hint: check with proc.which(name); install it, or give the full path
+  = explain: cig explain E551
+  = doctor: I think the program is not on PATH for this run (can't see any ciggies bro), because I checked each
+    directory on PATH, looking for the program named in the message and found no `kubectl` in the 2 directories on PATH.
+  = fix: proc.which(name) to check; give the full path, or fix PATH in the environment the run inherits
+unburn: rolling back this run's burns
+  cannot undo run kubectl apply -f site.yml
+  restored write site/index.html (removed site/index.html)
+  restored mkdir site (removed site)
+```
+
+It names the place, says what it checked, puts back what it can and owns up to what it can't.
+
+| What you do | What you get for it | What you never had to do |
+|---|---|---|
+| type `cig run` | a bytecode VM, and machine code that comes while the script runs † | add a build step, a flag or a type |
+| put changes in `burn { }` | a journal written before each one, and a run that fails puts itself back | write rollback |
+| add `--dry-run` | the plan of the real run, on the same inputs, with nothing changed | write a second script that pretends |
+| regret it on Friday | `cig unburn <id>` | restore a backup |
+| get it wrong | which of four kinds of no it is, where, and what was checked to say so | search for the message |
+| add types, in CigarScript | checks, minus every one that's proven: twelve typed programs execute 0.92 of the instructions of the same programs without types, where they took 3.2 times as many † | pay for them |
+| wonder why it's fast, or isn't | `cig run --explain-tiers` says what ran where, and why | read a profiler's output |
+
+† On `main`, in the next release. A script of up to 4 KiB is on the VM from its first run there. In 1.26.0 that's its third, and `cig cherry warm` makes the machine code. What `cigcompile build` makes has it already, on Linux.
+
+### :lock: The promises, and who holds cig to them
+
+Speed is worth nothing if a script can tell. So none of this moved while cig got faster:
+
+- **Machine code changes nothing a script can see.** Every night random programs run as bytecode and as machine code, and the machine code arrives at any of a script's first 300 steps. When that went in, 50,756 such runs were held against the plain interpreter. None differed.
+- **A wrong guess costs time, never a result.** Machine code tests what it guessed and goes back to the VM where it guessed wrong ([record](https://github.com/otmof-ops/cig-script/blob/main/docs/decisions/0008-exits-for-guesses.md)). A function that's slower as machine code gets its bytecode back ([record](https://github.com/otmof-ops/cig-script/blob/main/docs/decisions/0017-a-run-that-lasts-tries-its-native-code.md)).
+- **Nothing is lost quietly.** An integer that overflows is an error, in machine code too. A native run that leaves one list more behind than its bytecode does fails the suite.
+- **What's kept can't be swapped.** Each function's machine code is signed, and checked before it runs. No page of memory is writable and executable at once, on any system ([record](https://github.com/otmof-ops/cig-script/blob/main/docs/decisions/0024-native-code-on-windows-and-macos.md)).
+- **The same inputs give the same plan.** Maps keep their order, folders are listed sorted, and nothing is random. That's what makes a dry run worth reading.
+
+---
+
+<a name="lab"></a>
+## :test_tube: `$ cig bench --against main`
+
+**Every idea has to win its place.** It's built, then measured against the build before it, program by program. What wins is kept, what loses is thrown out, and both are written down in [public](https://github.com/otmof-ops/cig-script/tree/main/docs/decisions) [records](https://github.com/otmof-ops/cig-compile/tree/main/docs/decisions). Some that won since the last release:
+
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/otmof-ops/otmof-ops/output/gains.svg">
+    <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/otmof-ops/otmof-ops/output/gains-light.svg">
+    <img src="https://raw.githubusercontent.com/otmof-ops/otmof-ops/output/gains.svg" alt="Cycles after a change over those before it: machine code calls machine code 0.45, machine code from a picture of the whole frame 0.71 and methods called straight from an object 0.86, over twelve programs of Are We Fast Yet; larger functions written where they're called 0.64 on Bounce; texts compared in the machine code 0.52 on a program that parses JSON; a place learns the shape it makes 0.31 for an object of eight fields; JSON written straight from the values 0.31 for a list of records; a try that waits for the error 0.46 where none is raised" width="820">
+  </picture>
+</p>
+
+And beside the clock:
+
+- **cig Flint, a compiler back end of cig's own.** One pass, written for this language alone. Over 43 programs its code takes 6.6% fewer cycles than Cranelift's in 0.57 of the bytes, and compiling takes 0.58 of the cycles. It makes the machine code on x86-64 and on ARM. ([record](https://github.com/otmof-ops/cig-compile/blob/main/docs/decisions/0016-our-own-on-x86-64.md))
+- **A smaller start.** A one-line script holds 2.4 MB at its peak where it held 5.1. ([record](https://github.com/otmof-ops/cig-script/blob/main/docs/decisions/0014-a-release-is-built-from-a-profile.md))
+- **Compiling on every core.** The largest script we have, 612 kB, builds in 1.0 seconds on six processors, where it took 2.8. The bytes are the same however many there are. ([record](https://github.com/otmof-ops/cig-compile/blob/main/docs/decisions/0034-functions-are-made-side-by-side.md))
+
+<details>
+<summary><b>🗑️ What was thrown out again, and why</b></summary>
+<br>
+
+| The idea | What happened to it |
+|---|---|
+| Values of 8 bytes where cig has 16, as LuaJIT and JavaScriptCore pack them | built twice from one source and measured: all 15 programs slower, 1.13 times the cycles in the mean ([record](https://github.com/otmof-ops/cig-compile/blob/main/docs/decisions/0015-a-value-stays-sixteen-bytes.md)) |
+| Machine code for every function that can have it | 0.71 of the cycles over twelve programs, and one of them lost 25%. Functions that ask the runtime at every step are better off as bytecode, so a plan for the whole program picks now ([record](https://github.com/otmof-ops/cig-compile/blob/main/docs/decisions/0026-one-plan-for-a-module.md)) |
+| Teaching the old code generator to remember more | slower, by 7 to 25%. The one that replaced it, built around a picture of the whole frame, takes 0.71 ([record](https://github.com/otmof-ops/cig-compile/blob/main/docs/decisions/0030-a-body-is-made-from-a-picture-of-its-frame.md)) |
+
+</details>
+
+<p align="center">
+  <a href="https://github.com/otmof-ops/cig-script/blob/main/CHANGELOG.md"><picture>
+    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/otmof-ops/otmof-ops/output/landed.svg">
+    <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/otmof-ops/otmof-ops/output/landed-light.svg">
+    <img src="https://raw.githubusercontent.com/otmof-ops/otmof-ops/output/landed.svg" alt="Fresh on main: the newest entries of cig-script's and cig-compile's changelogs, read again every day" width="820">
+  </picture></a>
+</p>
+
+---
+
 <a name="numbers"></a>
 ## :stopwatch: `$ python3 bench/compare/compare.py --rounds 21`
 
@@ -187,7 +288,7 @@ CigScript's 25 benchmark programs, written again in Python (all 25), JavaScript 
   </picture>
 </p>
 
-These are `main`, in no release yet. `cig run` now runs a script on its bytecode VM and takes 1.36 times Lua 5.4's time, where the interpreter before it took 3.15. LuaJIT is still ahead: a stage c program takes 1.79 times its time, and Rust's 3.12 times over the six programs Rust has. The VM work after them is [cig-script#243](https://github.com/otmof-ops/cig-script/issues/243).
+These are from 26 November, four weeks before the releases that have it all: cig-script 1.26.0 and cig-compile 0.6.0. What has come since is in [the lab](#lab). `cig run` runs a script on its bytecode VM there and takes 1.36 times Lua 5.4's time, where the interpreter before it took 3.15. LuaJIT is still ahead: a stage c program takes 1.79 times its time, and Rust's 3.12 times over the six programs Rust has. The VM work after them is [cig-script#243](https://github.com/otmof-ops/cig-script/issues/243).
 
 <p align="center"><a href="https://github.com/otmof-ops/cig-script/blob/main/docs/BENCHMARKS-2026-11-26.md"><img src="https://img.shields.io/badge/READ_THE_PAPER-0d1117?style=for-the-badge&logo=readthedocs&logoColor=f97316" alt="read the benchmark paper"/></a></p>
 
