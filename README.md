@@ -235,7 +235,7 @@ Speed is worth nothing if a script can tell. So none of this moved while cig got
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/otmof-ops/otmof-ops/output/gains.svg">
     <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/otmof-ops/otmof-ops/output/gains-light.svg">
-    <img src="https://raw.githubusercontent.com/otmof-ops/otmof-ops/output/gains.svg" alt="Cycles after a change over those before it: machine code calls machine code 0.45, machine code from a picture of the whole frame 0.71 and methods called straight from an object 0.86, over twelve programs of Are We Fast Yet; larger functions written where they're called 0.64 on Bounce; texts compared in the machine code 0.52 on a program that parses JSON; a place learns the shape it makes 0.31 for an object of eight fields; JSON written straight from the values 0.31 for a list of records; a try that waits for the error 0.46 where none is raised" width="820">
+    <img src="https://raw.githubusercontent.com/otmof-ops/otmof-ops/output/gains.svg" alt="Cycles after a change over those before it: machine code calls machine code 0.45, machine code from a picture of the whole frame 0.71 and methods called straight from an object 0.86, over twelve programs of Are We Fast Yet; larger functions written where they're called 0.64 on Bounce; texts compared in the machine code 0.52 on a program that parses JSON; a place learns the shape it makes 0.31 for an object of eight fields; JSON written straight from the values 0.31 for a list of records" width="820">
   </picture>
 </p>
 
