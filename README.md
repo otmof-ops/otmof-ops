@@ -225,9 +225,14 @@ It names the place, says what it checked, puts back what it can and owns up to w
 | `xs = xs + [x]` | 80,000 times | 3.5 s | 0.004 s |
 | `xs.unique()` | 16,000 records | 1.7 s | 0.002 s |
 | `text[i]`, all the way through a text with an `é` in it | 40,000 characters | 46 ms | 1.3 ms |
+| `xs.remove(0)`, until the queue is empty | 80,000 items | 1.1 s | 0.003 s |
+| `xs.insert(0, x)` | 80,000 items | 1.1 s | 0.005 s |
+| `text.matches(word, pattern)` in a loop, with the pattern written right there | each time | 2 µs | 0.04 µs |
 | `exhale line`, into a pipe | 200,000 lines | 136 ms | 41 ms |
 
-And a script can't tell, except by the clock. A text or a list that somebody else still holds is copied as before, and lines that are gathered are written before anything else that the script does where somebody could see it. ([records](https://github.com/otmof-ops/cig-script/tree/main/docs/decisions) 0033, 0040 and 0042)
+And a script can't tell, except by the clock. A text or a list that somebody else still holds is copied as before, and lines that are gathered are written before anything else that the script does where somebody could see it. ([records](https://github.com/otmof-ops/cig-script/tree/main/docs/decisions) 0033, 0040, 0042, 0043 and 0045)
+
+**The first start counts, on the machine you have.** `cig run` makes machine code while your script runs, and nobody has to ask for it. We used to measure that on a quiet machine. Then we started three scripts 90 times on a laptop with a browser open: 19 of those starts ran 1.7 to 12 times slower than the others, because the browser kept the compiler waiting. Now it gets its turn for as long as your script waits for it, and none of 90 does. † ([record 0015](https://github.com/otmof-ops/cig-script/blob/main/docs/decisions/0015-native-code-comes-while-the-script-runs.md))
 
 ### :lock: The promises, and who holds cig to them
 

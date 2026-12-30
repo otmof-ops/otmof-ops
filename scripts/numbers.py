@@ -2,7 +2,7 @@
 """numbers.py: draws the profile's three benchmark images.
 
     numbers.py OUTDIR
-    numbers.py --check    holds each figure of GAINS and of the README's table OBVIOUS to its changelog entry
+    numbers.py --check    holds each figure of GAINS and of the README's table OBVIOUS and of its SENTENCES to its changelog entry
 
 Writes headline.svg (four figures), start-up.svg (the time from start to
 exit of `hello`, side by side) and gains.svg (what single changes left of the
@@ -82,8 +82,20 @@ OBVIOUS = [  # (how the README's row begins, its two figures, what the changelog
      "cig-script: Six more things that took time by the square of their length don't any more"),
     ("| `text[i]`", "| 46 ms | 1.3 ms |", "took 46 ms and takes 1.3",
      "cig-script: Six more things that took time by the square of their length don't any more"),
+    ("| `xs.remove(0)`", "| 1.1 s | 0.003 s |", "Emptying a list of 80,000 from the front took 1.1 seconds and takes 3 milliseconds",
+     "cig-script: A list that loses its first item moves nothing"),
+    ("| `xs.insert(0, x)`", "| 1.1 s | 0.005 s |", "building one from the front 1.1 seconds and takes 5 milliseconds",
+     "cig-script: A list that loses its first item moves nothing"),
+    ("| `text.matches(word, pattern)`", "| 2 µs | 0.04 µs |", "which took two microseconds. It's lent now, and a search in a short text takes 43 nanoseconds",
+     "cig-script: A pattern is found in a fiftieth of the time, and text functions copy only what they change"),
     ("| `exhale line`", "| 136 ms | 41 ms |", "200,000 of them into a pipe took 136 ms and take 41",
      "cig-script: What a script says goes out in blocks"),
+]
+
+SENTENCES = [  # (a sentence of the README's, what the changelog says, the changelog's entry)
+    ("19 of those starts ran 1.7 to 12 times slower than the others",
+     "19 of 90 starts of three programs ran 1.7 to 12 times slower than the others, and now none of 90 does",
+     "cig-script: On a busy machine a script's first run gets its machine code, too"),
 ]
 
 FOOTNOTES = [
@@ -200,12 +212,17 @@ def check():
     wrong, logs = [], {}
     plain = lambda s: re.sub(r"\s+", " ", s.replace("`", ""))
     with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "README.md"), encoding="utf-8") as f:
-        rows = [line.strip() for line in f if line.startswith("| `")]
+        page = f.read()
+    rows = [line.strip() for line in page.split("\n") if line.startswith("| `")]
     said = [(change, f"{ratio:.2f}", source) for change, _, ratio, source in GAINS]
     for begins, figures, words, source in OBVIOUS:
         said.append((begins, words, source))
         if not any(row.startswith(begins) and row.endswith(figures) for row in rows):
             wrong.append(f"the README has no row that begins {begins} and ends {figures}")
+    for sentence, words, source in SENTENCES:
+        said.append((sentence, words, source))
+        if sentence not in page:
+            wrong.append(f"the README doesn't say {sentence}")
     for change, words, source in said:
         repo, title = source.split(": ", 1)
         if repo not in logs:
