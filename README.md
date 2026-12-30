@@ -214,6 +214,21 @@ It names the place, says what it checked, puts back what it can and owns up to w
 
 † On `main`, in the next release. A script of up to 4 KiB is on the VM from its first run there. In 1.26.0 that's its third, and `cig cherry warm` makes the machine code. What `cigcompile build` makes has it already, on Linux.
 
+### :pencil2: Write it the obvious way
+
+**When a line that everybody writes is slow, that's cig's bug and not yours.** Most languages have a page of advice for this: join a list and don't add to a text, don't copy in a loop, compile the pattern first. We went through what scripts do all day and asked of each thing how long it takes for four times as much. What took sixteen times as long got mended in the runtime, so there's no advice to follow:
+
+| What you'd write anyway | How often | It took | It takes † |
+|---|---:|---:|---:|
+| `out += "ab"` | 200,000 times | 855 ms | 9 ms |
+| `out = "${out}${price},"`, and the price is a decimal number | 80,000 times | 7.1 s | 0.02 s |
+| `xs = xs + [x]` | 80,000 times | 3.5 s | 0.004 s |
+| `xs.unique()` | 16,000 records | 1.7 s | 0.002 s |
+| `text[i]`, all the way through a text with an `é` in it | 40,000 characters | 46 ms | 1.3 ms |
+| `exhale line`, into a pipe | 200,000 lines | 136 ms | 41 ms |
+
+And a script can't tell, except by the clock. A text or a list that somebody else still holds is copied as before, and lines that are gathered are written before anything else that the script does where somebody could see it. ([records](https://github.com/otmof-ops/cig-script/tree/main/docs/decisions) 0033, 0040 and 0042)
+
 ### :lock: The promises, and who holds cig to them
 
 Speed is worth nothing if a script can tell. So none of this moved while cig got faster:
