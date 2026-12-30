@@ -2,7 +2,7 @@
 """numbers.py: draws the profile's three benchmark images.
 
     numbers.py OUTDIR
-    numbers.py --check    holds each figure of GAINS to its changelog entry
+    numbers.py --check    holds each figure of GAINS and of the README's table OBVIOUS to its changelog entry
 
 Writes headline.svg (four figures), start-up.svg (the time from start to
 exit of `hello`, side by side) and gains.svg (what single changes left of the
@@ -69,6 +69,21 @@ GAINS = [  # (the change, what was measured, cycles after ÷ before, the changel
      "cig-script: Two texts are compared eight bytes at a time in every release for Linux"),
     ("JSON written straight from the values", "a list of records", 0.31,
      "cig-script: json.stringify and json.save write the text from the values"),
+]
+
+OBVIOUS = [  # (how the README's row begins, its two figures, what the changelog says, the changelog's entry)
+    ("| `out += \"ab\"` |", "| 855 ms | 9 ms |", "took 855 ms and takes 9",
+     "cig-script: A text that grows in a loop is no longer copied each time"),
+    ("| `out = \"${out}${price},\"`", "| 7.1 s | 0.02 s |", "80,000 times took 7.1 seconds and takes 0.02",
+     "cig-script: Six more things that took time by the square of their length don't any more"),
+    ("| `xs = xs + [x]` |", "| 3.5 s | 0.004 s |", "80,000 times took 3.5 seconds and takes 0.004",
+     "cig-script: Six more things that took time by the square of their length don't any more"),
+    ("| `xs.unique()` |", "| 1.7 s | 0.002 s |", "16,000 records took 1.7 seconds and take 0.002",
+     "cig-script: Six more things that took time by the square of their length don't any more"),
+    ("| `text[i]`", "| 46 ms | 1.3 ms |", "took 46 ms and takes 1.3",
+     "cig-script: Six more things that took time by the square of their length don't any more"),
+    ("| `exhale line`", "| 136 ms | 41 ms |", "200,000 of them into a pipe took 136 ms and take 41",
+     "cig-script: What a script says goes out in blocks"),
 ]
 
 FOOTNOTES = [
@@ -181,10 +196,17 @@ def gains(t):
 
 
 def check():
-    """Every gain's entry is in its repository's changelog, with the figure in it. The names of what's wrong."""
+    """Every gain's and every row's entry is in its repository's changelog, with the figure in it. The names of what's wrong."""
     wrong, logs = [], {}
     plain = lambda s: re.sub(r"\s+", " ", s.replace("`", ""))
-    for change, _, ratio, source in GAINS:
+    with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "README.md"), encoding="utf-8") as f:
+        rows = [line.strip() for line in f if line.startswith("| `")]
+    said = [(change, f"{ratio:.2f}", source) for change, _, ratio, source in GAINS]
+    for begins, figures, words, source in OBVIOUS:
+        said.append((begins, words, source))
+        if not any(row.startswith(begins) and row.endswith(figures) for row in rows):
+            wrong.append(f"the README has no row that begins {begins} and ends {figures}")
+    for change, words, source in said:
         repo, title = source.split(": ", 1)
         if repo not in logs:
             url = f"https://raw.githubusercontent.com/otmof-ops/{repo}/HEAD/CHANGELOG.md"
@@ -193,15 +215,15 @@ def check():
         entry = next((e for e in logs[repo] if e.startswith(f"- **{title}")), None)
         if entry is None:
             wrong.append(f"{change}: {repo}'s changelog has no entry {title!r}")
-        elif f"{ratio:.2f}" not in entry:
-            wrong.append(f"{change}: the entry {title!r} doesn't say {ratio:.2f}")
+        elif words not in entry:
+            wrong.append(f"{change}: the entry {title!r} doesn't say {words}")
     return wrong
 
 
 def main():
     if sys.argv[1:] == ["--check"]:
         wrong = check()
-        print("\n".join(wrong) or f"{len(GAINS)} figures are what the changelogs say")
+        print("\n".join(wrong) or f"{len(GAINS) + len(OBVIOUS)} figures are what the changelogs say")
         sys.exit(1 if wrong else 0)
     if len(sys.argv) != 2:
         sys.exit("usage: numbers.py OUTDIR")
