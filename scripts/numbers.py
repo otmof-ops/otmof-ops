@@ -69,6 +69,14 @@ GAINS = [  # (the change, what was measured, cycles after ÷ before, the changel
      "cig-script: Two texts are compared eight bytes at a time in every release for Linux"),
     ("JSON written straight from the values", "a list of records", 0.31,
      "cig-script: json.stringify and json.save write the text from the values"),
+    ("a list sorted by numbers that stand for its keys", "ten thousand numbers or names", 0.24,
+     "cig-script: A long list is sorted in a quarter of the time"),
+    ("a function handed to map, called in one go", "ten items through x + 1", 0.44,
+     "cig-script: A builtin makes its calls of a function in one go"),
+    ("a finally written out on every way", "a loop with one in each turn", 0.18,
+     "cig-script: A finally costs nothing beside what it does"),
+    ("the fields of an object in its own block", "seven programs of Are We Fast Yet", 0.85,
+     "cig-compile: The fields of an object lie in its block"),
 ]
 
 OBVIOUS = [  # (how the README's row begins, its two figures, what the changelog says, the changelog's entry)
@@ -96,6 +104,9 @@ SENTENCES = [  # (a sentence of the README's, what the changelog says, the chang
     ("19 of those starts ran 1.7 to 12 times slower than the others",
      "19 of 90 starts of three programs ran 1.7 to 12 times slower than the others, and now none of 90 does",
      "cig-script: On a busy machine a script's first run gets its machine code, too"),
+    ("four hundred million turns over a list take 12.8 billion instructions with a `try` in each and without one, where the `try` alone made it 112 billion",
+     "Four hundred million turns over a list take 12.8 billion instructions either way. With a try they took 112 billion",
+     "cig-compile: A loop with a try costs exactly what it costs without one"),
 ]
 
 FOOTNOTES = [
