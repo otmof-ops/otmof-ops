@@ -83,6 +83,14 @@ GAINS = [  # (the change, what was measured, cycles after ÷ before, the changel
      "cig-compile: A text that grows is made longer by machine code"),
     ("a list's last item handed over", "a script that finds its ways through a graph", 0.82,
      "cig-compile: xs.pop() is machine code's"),
+    ("an object gets its fields one after the other", "one of three fields", 0.17,
+     "cig-compile: An object gets its fields without the runtime"),
+    ("map and filter are loops where they're called", "a script that fills a template", 0.81,
+     "cig-compile: map and filter are loops in machine code"),
+    ("a key is found with one look", "counts.inc(word)", 0.81,
+     "cig-script: A key is found with one look"),
+    ("a build holds what the runs met, and no more", "the first runs of 27 programs", 0.93,
+     "cig-compile: A build from a profile holds what the runs met"),
 ]
 
 OBVIOUS = [  # (how the README's row begins, its two figures, what the changelog says, the changelog's entry)
@@ -107,6 +115,24 @@ OBVIOUS = [  # (how the README's row begins, its two figures, what the changelog
 ]
 
 SENTENCES = [  # (a sentence of the README's, what the changelog says, the changelog's entry)
+    ("ten items go through `x + 1` in 100 cycles, where they took 737",
+     "4 cycles an item, and ten items in 100 cycles where they took 737",
+     "cig-compile: map and filter are loops in machine code"),
+    ("An object that gets eight fields so takes a tenth of the cycles it took",
+     "An object of eight fields that are written one after the other takes a tenth of the cycles",
+     "cig-compile: An object gets its fields without the runtime"),
+    ("Two lists of a million texts, one after the other, take 69 MB at the peak and not 99",
+     "Two lists of a million texts one after the other take 69 MB at the peak where they took 99",
+     "cig-script: What a function had goes soon after it returned"),
+    ("with an object of two functions that was half of all the work",
+     "with an object of two functions that was half of all the work",
+     "cig-script: An object goes with its last holder, and its functions with it"),
+    ("Making one with two functions, calling both and letting it go takes 0.60 of the time compiled and 0.72 on the VM",
+     "calling both and letting it go takes 0.72 of the time on the VM and 0.60 compiled",
+     "cig-script: An object goes with its last holder, and its functions with it"),
+    ("a function that reads them in a loop takes 0.29 of its cycles in machine code",
+     "takes 0.29 of its cycles with machine code",
+     "cig-script: A merged record stays a record"),
     ("19 of those starts ran 1.7 to 12 times slower than the others",
      "19 of 90 starts of three programs ran 1.7 to 12 times slower than the others, and now none of 90 does",
      "cig-script: On a busy machine a script's first run gets its machine code, too"),
@@ -261,7 +287,7 @@ def check():
 def main():
     if sys.argv[1:] == ["--check"]:
         wrong = check()
-        print("\n".join(wrong) or f"{len(GAINS) + len(OBVIOUS)} figures are what the changelogs say")
+        print("\n".join(wrong) or f"{len(GAINS) + len(OBVIOUS) + len(SENTENCES)} figures are what the changelogs say")
         sys.exit(1 if wrong else 0)
     if len(sys.argv) != 2:
         sys.exit("usage: numbers.py OUTDIR")
