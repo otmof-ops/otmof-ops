@@ -97,6 +97,12 @@ GAINS = [  # (the change, what was measured, cycles after ÷ before, the changel
      "cig-compile: What stays the same in a loop is read once"),
     ("a function made on the way, with no frame for it", "an object with two functions, made, used and let go", 0.61,
      "cig-compile: A function that a script makes on the way costs much less"),
+    ("a large program reads the machine code that it calls", "cig-orchestrator help, compiled", 0.58,
+     "cig-script: A large compiled program starts sooner"),
+    ("a value that moves takes its holder along", "Towers of Are We Fast Yet", 0.62,
+     "cig-compile: A value that moves takes its holder along"),
+    ("who knows the answer goes past the question", "Json of Are We Fast Yet", 0.95,
+     "cig-compile: Who knows the answer goes past the question"),
 ]
 
 OBVIOUS = [  # (how the README's row begins, its two figures, what the changelog says, the changelog's entry)
@@ -130,6 +136,15 @@ SENTENCES = [  # (a sentence of the README's, what the changelog says, the chang
     ("NBody of Are We Fast Yet, which is written the plain way, now takes 0.86 of its cycles",
      "NBody takes 0.86 of its cycles",
      "cig-compile: What stays the same in a loop is read once"),
+    ("Towers of Are We Fast Yet, which does little but move disks, takes 0.62 of its cycles",
+     "Towers of Are We Fast Yet, whose disks are such chains, takes 0.62 of its cycles",
+     "cig-compile: A value that moves takes its holder along"),
+    ("Json of the same suite takes 0.95 of its cycles",
+     "Json of Are We Fast Yet takes 0.95 of its cycles",
+     "cig-compile: Who knows the answer goes past the question"),
+    ("it takes 0.58 of its cycles, and 22 MB of memory where it took 46",
+     "takes 0.58 of its cycles, and 22 MB of memory where it took 46",
+     "cig-script: A large compiled program starts sooner"),
     ("An object that gets eight fields so takes a tenth of the cycles it took",
      "An object of eight fields that are written one after the other takes a tenth of the cycles",
      "cig-compile: An object gets its fields without the runtime"),
