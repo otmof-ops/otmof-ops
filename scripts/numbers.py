@@ -83,6 +83,14 @@ GAINS = [  # (the change, what was measured, cycles after ÷ before, the changel
      "cig-compile: A text that grows is made longer by machine code"),
     ("a list's last item handed over", "a script that finds its ways through a graph", 0.82,
      "cig-compile: xs.pop() is machine code's"),
+    ("an object gets its fields one after the other", "one of three fields", 0.17,
+     "cig-compile: An object gets its fields without the runtime"),
+    ("map and filter are loops where they're called", "a script that fills a template", 0.81,
+     "cig-compile: map and filter are loops in machine code"),
+    ("a key is found with one look", "counts.inc(word)", 0.81,
+     "cig-script: A key is found with one look"),
+    ("a build holds what the runs met, and no more", "the first runs of 27 programs", 0.93,
+     "cig-compile: A build from a profile holds what the runs met"),
 ]
 
 OBVIOUS = [  # (how the README's row begins, its two figures, what the changelog says, the changelog's entry)
@@ -107,6 +115,15 @@ OBVIOUS = [  # (how the README's row begins, its two figures, what the changelog
 ]
 
 SENTENCES = [  # (a sentence of the README's, what the changelog says, the changelog's entry)
+    ("ten items go through `x + 1` in 100 cycles, where they took 737",
+     "4 cycles an item, and ten items in 100 cycles where they took 737",
+     "cig-compile: map and filter are loops in machine code"),
+    ("An object that gets eight fields so takes a tenth of the cycles it took",
+     "An object of eight fields that are written one after the other takes a tenth of the cycles",
+     "cig-compile: An object gets its fields without the runtime"),
+    ("Two lists of a million texts, one after the other, take 69 MB at the peak and not 99",
+     "Two lists of a million texts one after the other take 69 MB at the peak where they took 99",
+     "cig-script: What a function had goes soon after it returned"),
     ("19 of those starts ran 1.7 to 12 times slower than the others",
      "19 of 90 starts of three programs ran 1.7 to 12 times slower than the others, and now none of 90 does",
      "cig-script: On a busy machine a script's first run gets its machine code, too"),
