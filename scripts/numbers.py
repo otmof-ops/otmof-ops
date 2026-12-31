@@ -77,6 +77,12 @@ GAINS = [  # (the change, what was measured, cycles after ÷ before, the changel
      "cig-script: A finally costs nothing beside what it does"),
     ("the fields of an object in its own block", "seven programs of Are We Fast Yet", 0.85,
      "cig-compile: The fields of an object lie in its block"),
+    ("a number that may be of two kinds, taken for a float", "two tables multiplied", 0.62,
+     "cig-compile: A number that may be an int or a float is taken for a float"),
+    ("a text made longer where it lies", "a script that reads a table by its characters", 0.70,
+     "cig-compile: A text that grows is made longer by machine code"),
+    ("a list's last item handed over", "a script that finds its ways through a graph", 0.82,
+     "cig-compile: xs.pop() is machine code's"),
 ]
 
 OBVIOUS = [  # (how the README's row begins, its two figures, what the changelog says, the changelog's entry)
@@ -104,6 +110,9 @@ SENTENCES = [  # (a sentence of the README's, what the changelog says, the chang
     ("19 of those starts ran 1.7 to 12 times slower than the others",
      "19 of 90 starts of three programs ran 1.7 to 12 times slower than the others, and now none of 90 does",
      "cig-script: On a busy machine a script's first run gets its machine code, too"),
+    ("what a power cut can leave at any point of a run is tried, state by state",
+     "what a power cut at any point of a run can leave is tried now, state by state",
+     "cig-script: A run waits for the disk half as often"),
     ("four hundred million turns over a list take 12.8 billion instructions with a `try` in each and without one, where the `try` alone made it 112 billion",
      "Four hundred million turns over a list take 12.8 billion instructions either way. With a try they took 112 billion",
      "cig-compile: A loop with a try costs exactly what it costs without one"),
@@ -243,7 +252,8 @@ def check():
         entry = next((e for e in logs[repo] if e.startswith(f"- **{title}")), None)
         if entry is None:
             wrong.append(f"{change}: {repo}'s changelog has no entry {title!r}")
-        elif words not in entry:
+        # (An entry may say 0.7 where the picture has 0.70.)
+        elif words not in entry and not re.search(rf"(?<![\d.]){re.escape(re.sub(r'0$', '', words))}(?![\d.]\d|\d)", entry):
             wrong.append(f"{change}: the entry {title!r} doesn't say {words}")
     return wrong
 
