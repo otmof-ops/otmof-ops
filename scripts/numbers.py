@@ -103,6 +103,10 @@ GAINS = [  # (the change, what was measured, cycles after ÷ before, the changel
      "cig-compile: A value that moves takes its holder along"),
     ("who knows the answer goes past the question", "Json of Are We Fast Yet", 0.95,
      "cig-compile: Who knows the answer goes past the question"),
+    ("what every function needs has a register for good", "Towers of Are We Fast Yet", 0.84,
+     "cig-compile: Functions call each other for less"),
+    ("a list of n times the same, made once", "rows of a computed length", 0.79,
+     "cig-compile: [0].repeat(n) makes one list"),
 ]
 
 OBVIOUS = [  # (how the README's row begins, its two figures, what the changelog says, the changelog's entry)
@@ -142,6 +146,9 @@ SENTENCES = [  # (a sentence of the README's, what the changelog says, the chang
     ("Json of the same suite takes 0.95 of its cycles",
      "Json of Are We Fast Yet takes 0.95 of its cycles",
      "cig-compile: Who knows the answer goes past the question"),
+    ("Of Are We Fast Yet, List takes 0.87 of its cycles for that, Permute 0.88 and Towers 0.84",
+     "Of Are We Fast Yet, List takes 0.87 of its cycles, Permute 0.88 and Towers 0.84",
+     "cig-compile: Functions call each other for less"),
     ("it takes 0.58 of its cycles, and 22 MB of memory where it took 46",
      "takes 0.58 of its cycles, and 22 MB of memory where it took 46",
      "cig-script: A large compiled program starts sooner"),
