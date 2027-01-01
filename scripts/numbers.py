@@ -316,8 +316,8 @@ def main():
         wrong = check()
         print("\n".join(wrong) or f"{len(GAINS) + len(OBVIOUS) + len(SENTENCES)} figures are what the changelogs say")
         sys.exit(1 if wrong else 0)
-    if len(sys.argv) != 2:
-        sys.exit("usage: numbers.py OUTDIR")
+    if len(sys.argv) != 2 or sys.argv[1].startswith("-"):
+        sys.exit(__doc__)
     os.makedirs(sys.argv[1], exist_ok=True)
     for suffix, t in THEMES.items():
         for name, draw in (("headline", headline), ("start-up", start_up), ("gains", gains)):
